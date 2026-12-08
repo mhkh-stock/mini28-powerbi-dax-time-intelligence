@@ -1,0 +1,231 @@
+{
+  "orders_total": 1213,
+  "orders_h1_2026": 550,
+  "orders_2025": 663,
+  "lines_total": 2224,
+  "lines_h1_2026": 1016,
+  "customers": 300,
+  "products": 9,
+  "months": [
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06"
+  ],
+  "net_revenue_total_pkr": 18547390,
+  "net_revenue_h1_2026_pkr": 7715820,
+  "net_revenue_h1_2025_pkr": 5210330,
+  "net_revenue_2025_pkr": 10831570,
+  "measures": {
+    "m01": {
+      "name": "Total Revenue YTD",
+      "value": 7715820,
+      "unit": "PKR",
+      "period": "YTD at June 2026",
+      "note": "YTD at March 2026: PKR 2,921,940"
+    },
+    "m02": {
+      "name": "Total Revenue QTD",
+      "value": 4793880,
+      "unit": "PKR",
+      "period": "QTD at June 2026 (Q2)",
+      "note": "Q1 2026: PKR 2,921,940; Q2 is 62.13% of the half"
+    },
+    "m03": {
+      "name": "Total Revenue MTD",
+      "value": 1739180,
+      "unit": "PKR",
+      "period": "MTD at June 2026",
+      "note": "On monthly grain MTD is the month's own revenue"
+    },
+    "m04": {
+      "name": "Prior Year Revenue",
+      "value": 1000280,
+      "unit": "PKR",
+      "period": "June 2026 vs June 2025",
+      "note": "Prior half total: PKR 5,210,330"
+    },
+    "m05": {
+      "name": "YoY Revenue Growth %",
+      "value": 73.87,
+      "unit": "%",
+      "period": "June 2026 vs June 2025",
+      "note": "May +84.67% is the biggest YoY month; half +48.09%"
+    },
+    "m06": {
+      "name": "Rolling 3-Month Average Revenue",
+      "value": 1597960.0,
+      "unit": "PKR",
+      "period": "3 months ending June 2026",
+      "note": "March 2026: PKR 973,980.00 (quiet quarter)"
+    },
+    "m07": {
+      "name": "Rolling 12-Month Average Revenue",
+      "value": 1111421.67,
+      "unit": "PKR",
+      "period": "12 months ending June 2026",
+      "note": "Dec 2025: PKR 902,630.83 (2025 full-year average)"
+    },
+    "m08": {
+      "name": "YTD vs Prior YTD %",
+      "value": 48.09,
+      "unit": "%",
+      "period": "YTD at June 2026 vs prior YTD",
+      "note": "March 2026: +17.94% \u2014 most of the lead came in Q2"
+    },
+    "m09": {
+      "name": "QTD vs Prior QTD %",
+      "value": 75.42,
+      "unit": "%",
+      "period": "Q2 2026 vs Q2 2025",
+      "note": "Q1 2026: +17.94% (PKR 2,921,940 vs PKR 2,477,500)"
+    },
+    "m10": {
+      "name": "Trailing 12M Revenue",
+      "value": 13337060,
+      "unit": "PKR",
+      "period": "12 months ending June 2026",
+      "note": "Dec 2025: PKR 10,831,570 (calendar-2025 total)"
+    }
+  },
+  "monthly_net_revenue_pkr": {
+    "2026-01": 962950,
+    "2026-02": 969380,
+    "2026-03": 989610,
+    "2026-04": 1524010,
+    "2026-05": 1530690,
+    "2026-06": 1739180
+  },
+  "ytd_revenue_pkr": {
+    "2026-01": 962950,
+    "2026-02": 1932330,
+    "2026-03": 2921940,
+    "2026-04": 4445950,
+    "2026-05": 5976640,
+    "2026-06": 7715820
+  },
+  "qtd_revenue_pkr": {
+    "2026-01": 962950,
+    "2026-02": 1932330,
+    "2026-03": 2921940,
+    "2026-04": 1524010,
+    "2026-05": 3054700,
+    "2026-06": 4793880
+  },
+  "prior_year_revenue_pkr": {
+    "2026-01": 836550,
+    "2026-02": 795100,
+    "2026-03": 845850,
+    "2026-04": 903650,
+    "2026-05": 828900,
+    "2026-06": 1000280
+  },
+  "yoy_growth_pct": {
+    "2026-01": 15.11,
+    "2026-02": 21.92,
+    "2026-03": 17.0,
+    "2026-04": 68.65,
+    "2026-05": 84.67,
+    "2026-06": 73.87
+  },
+  "rolling_3m_avg_pkr": {
+    "2026-01": 1057600.0,
+    "2026-02": 959473.33,
+    "2026-03": 973980.0,
+    "2026-04": 1161000.0,
+    "2026-05": 1348103.33,
+    "2026-06": 1597960.0
+  },
+  "rolling_12m_avg_pkr": {
+    "2026-01": 913164.17,
+    "2026-02": 927687.5,
+    "2026-03": 939667.5,
+    "2026-04": 991364.17,
+    "2026-05": 1049846.67,
+    "2026-06": 1111421.67
+  },
+  "ytd_vs_prior_ytd": {
+    "2026-01": {
+      "ytd_pkr": 962950,
+      "prior_ytd_pkr": 836550,
+      "pct": 15.11
+    },
+    "2026-02": {
+      "ytd_pkr": 1932330,
+      "prior_ytd_pkr": 1631650,
+      "pct": 18.43
+    },
+    "2026-03": {
+      "ytd_pkr": 2921940,
+      "prior_ytd_pkr": 2477500,
+      "pct": 17.94
+    },
+    "2026-04": {
+      "ytd_pkr": 4445950,
+      "prior_ytd_pkr": 3381150,
+      "pct": 31.49
+    },
+    "2026-05": {
+      "ytd_pkr": 5976640,
+      "prior_ytd_pkr": 4210050,
+      "pct": 41.96
+    },
+    "2026-06": {
+      "ytd_pkr": 7715820,
+      "prior_ytd_pkr": 5210330,
+      "pct": 48.09
+    }
+  },
+  "qtd_vs_prior_qtd": {
+    "2026 Q1": {
+      "revenue_current_pkr": 2921940,
+      "revenue_prior_pkr": 2477500,
+      "pct": 17.94
+    },
+    "2026 Q2": {
+      "revenue_current_pkr": 4793880,
+      "revenue_prior_pkr": 2732830,
+      "pct": 75.42
+    }
+  },
+  "trailing_12m_revenue": {
+    "2026-01": {
+      "trailing_12m_pkr": 10957970,
+      "trailing_12m_avg_pkr": 913164.17
+    },
+    "2026-02": {
+      "trailing_12m_pkr": 11132250,
+      "trailing_12m_avg_pkr": 927687.5
+    },
+    "2026-03": {
+      "trailing_12m_pkr": 11276010,
+      "trailing_12m_avg_pkr": 939667.5
+    },
+    "2026-04": {
+      "trailing_12m_pkr": 11896370,
+      "trailing_12m_avg_pkr": 991364.17
+    },
+    "2026-05": {
+      "trailing_12m_pkr": 12598160,
+      "trailing_12m_avg_pkr": 1049846.67
+    },
+    "2026-06": {
+      "trailing_12m_pkr": 13337060,
+      "trailing_12m_avg_pkr": 1111421.67
+    }
+  },
+  "measure_rows": {
+    "m01": 6,
+    "m02": 6,
+    "m03": 6,
+    "m04": 6,
+    "m05": 6,
+    "m06": 6,
+    "m07": 6,
+    "m08": 6,
+    "m09": 2,
+    "m10": 6
+  }
+}

@@ -1,0 +1,412 @@
+// ============================================================
+// Mini #28 — Power BI DAX Time-Intelligence Pack
+// 10 time-intelligence DAX measures, each with a worked example
+// and a verified answer on SAMPLE data (fictional shop "Noor
+// Electronics", Jan 2025 – Jun 2026; headline period Jan–Jun
+// 2026 unless stated otherwise).
+// SAMPLE / DEMO data only — never claimed as real client work.
+//
+// HOW TO USE: paste each measure into Power BI Desktop with
+// Modelling → New measure (or paste the whole file's measures
+// one by one). The full step-by-step build is in
+// outputs/powerbi_build_guide.md. Every measure's expected value
+// below was verified against an independent SQL cross-check
+// (sql/m01..m10) — paste the measure, filter to Jan–Jun 2026,
+// and the card must show the value printed here.
+//
+// This pack is the time-intelligence companion to Mini #26: it
+// uses the SAME Noor Electronics monthly series (same CSVs, same
+// numbers), so every value here agrees with Mini #26. Mini #26
+// taught the 10 business measures; this pack teaches the 10
+// time functions the DAX job signal names — YTD/QTD/MTD, prior
+// year, YoY, rolling averages, and the two "vs prior" comparisons
+// managers actually ask for in a review.
+//
+// MODEL (see outputs/model_diagram.png):
+//   order_items [line] ──< orders [order] ──< customers
+//   order_items ──< products        targets ──< 'Date'
+//   'Date' is a proper Date table (CALENDAR), marked as a date
+//   table. Relationships are single-direction, one-to-many.
+// ============================================================
+
+
+// ----------------------------------------------------------
+// BASE MEASURE — Total Revenue
+// Not a time-intelligence measure: the base every measure in
+// this pack is built on (same as Mini #26 M01, repeated here so
+// this pack is standalone — paste this first, then M01..M10).
+//   the total money taken in the current filter context.
+// VERIFIED VALUE (Jan–Jun 2026): PKR 7,715,820
+//   (550 orders, 1,016 lines; SQL cross-check sql/m01.)
+// COMMON MISTAKE: SUM ( order_items[unit_price_pkr] ) — the
+// catalogue price, not the money taken. That forgets both the
+// quantity and the order discount.
+// ----------------------------------------------------------
+Total Revenue =
+SUM ( order_items[Net Revenue] )
+
+
+// ----------------------------------------------------------
+// CALCULATED COLUMN — Net Revenue (on order_items)
+// Not a measure: a column, computed once per line when the data
+// loads. Every revenue measure below sums this column, so the
+// discount logic lives in exactly one place.
+//   line net = quantity × unit price × (1 − order discount)
+// RELATED pulls the discount from the order the line belongs to.
+// Verified: the column sums to PKR 7,715,820 for Jan–Jun 2026
+// (see the base measure) and to PKR 18,547,390 for the full
+// Jan 2025–Jun 2026 period.
+// COMMON MISTAKE: putting the discount on the line instead of the
+// order — the source discounts whole orders, so a line-level
+// discount column would be invented data.
+// ----------------------------------------------------------
+/*
+Net Revenue =
+order_items[quantity]
+    * order_items[unit_price_pkr]
+    * ( 1 - RELATED ( orders[discount_pct] ) )
+*/
+
+
+// ----------------------------------------------------------
+// M01 — Total Revenue YTD
+// WHAT IT DOES: revenue accumulated since 1 January — the whole
+// year so far in one number. The same measure, untouched, shows
+// the Q1 total when the visual is filtered to March and the
+// half-year total when filtered to June.
+// WHEN TO USE: the "so far this year" KPI card; the running-total
+// line on the monthly chart; any target that is set annually.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m01):
+//   Jan 962,950 · Feb 1,932,330 · Mar 2,921,940 ·
+//   Apr 4,445,950 · May 5,976,640 · Jun 7,715,820.
+// COMMON MISTAKE: writing YTD as a SUM over a hard-coded date
+// range (order_date >= '2026-01-01') — that "works" in June and
+// breaks the moment the visual moves to another month, because
+// the range never moves. TOTALYTD moves with the filter context;
+// a hard-coded range does not. A Date table with missing days
+// breaks DATESYTD the same silent way.
+// ----------------------------------------------------------
+Total Revenue YTD =
+TOTALYTD ( [Total Revenue], 'Date'[Date] )
+
+
+// ----------------------------------------------------------
+// M02 — Total Revenue QTD
+// WHAT IT DOES: revenue accumulated since the first day of the
+// current quarter — the quarter so far in one number. Q2 2026
+// (Apr–Jun) is PKR 4,793,880: the promo quarter, 62.13% of the
+// whole half, in three months. The same measure shows Q1's
+// PKR 2,921,940 when the visual is filtered to March.
+// WHEN TO USE: the quarterly review card; any target that is set
+// per quarter; beside YTD, so a reader can see the quarter
+// inside the year. QTD is the measure that makes a promo
+// quarter visible as a quarter, not as three loud months.
+// VERIFIED VALUES (2026; SQL cross-check sql/m02):
+//   Q1: Jan 962,950 · Feb 1,932,330 · Mar 2,921,940.
+//   Q2: Apr 1,524,010 · May 3,054,700 · Jun 4,793,880.
+// COMMON MISTAKE: TOTALYTD in a quarterly visual — YTD keeps
+// accumulating past the quarter boundary, so April shows the
+// whole year's PKR 4,445,950 instead of the quarter's
+// PKR 1,524,010. YTD and QTD reset on different boundaries;
+// use the one that matches the question. The second classic
+// mistake is a Date table with a wrong quarter column —
+// TOTALQTD reads the Date table's calendar quarters, not a
+// hand-typed "Q1"/"Q2" text column.
+// ----------------------------------------------------------
+Total Revenue QTD =
+TOTALQTD ( [Total Revenue], 'Date'[Date] )
+
+
+// ----------------------------------------------------------
+// M03 — Total Revenue MTD
+// WHAT IT DOES: revenue accumulated since the first day of the
+// current month. On a monthly grain it equals the month's own
+// revenue — which is the point: MTD is the measure that makes a
+// daily visual accumulate correctly inside the month, so a
+// dashboard opened on the 20th shows "so far this month", not
+// the whole month's (not yet known) total.
+// WHEN TO USE: daily or weekly visuals inside a month; the
+// "so far this month" card on an in-month dashboard; the third
+// member of the YTD/QTD/MTD set, so all three horizons sit side
+// by side. On this pack's monthly data the MTD value is the
+// month's net revenue — June 2026: PKR 1,739,180.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m03):
+//   Jan 962,950 · Feb 969,380 · Mar 989,610 ·
+//   Apr 1,524,010 · May 1,530,690 · Jun 1,739,180.
+// COMMON MISTAKE: expecting MTD to differ from the month total
+// on a monthly visual and "fixing" it — on monthly grain MTD
+// IS the month. The difference only appears on daily grain,
+// and a measure that hard-codes the month start
+// (order_date >= '2026-06-01') breaks the moment the visual
+// moves to July. TOTALMTD moves with the filter context.
+// ----------------------------------------------------------
+Total Revenue MTD =
+TOTALMTD ( [Total Revenue], 'Date'[Date] )
+
+
+// ----------------------------------------------------------
+// M04 — Prior Year Revenue
+// WHAT IT DOES: the same period, one year ago — the raw number
+// every YoY comparison is built from. Filter the visual to
+// Jan–Jun 2026 and SAMEPERIODLASTYEAR shifts it to Jan–Jun
+// 2025: PKR 5,210,330 for the half, PKR 1,000,280 for June
+// alone. Show it beside the current period and the reader can
+// see the gap before any percent is computed.
+// WHEN TO USE: beside Total Revenue on any trend chart; the
+// "last year" column in a monthly table; the input to M05, M08
+// and M09 — every comparison in this pack starts here.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m04):
+//   Prior-year months: Jan 836,550 · Feb 795,100 ·
+//   Mar 845,850 · Apr 903,650 · May 828,900 · Jun 1,000,280.
+//   Prior half total: PKR 5,210,330.
+// COMMON MISTAKE: a Date table that starts in 2026 —
+// SAMEPERIODLASTYEAR then has no 2025 to shift to, returns
+// blank, and the measure silently shows nothing (no error, no
+// warning). This pack ships Jan 2025 – Jun 2026 precisely so
+// the prior year exists. The second classic mistake is
+// comparing with the whole prior year instead of the same
+// period — that is M05's mistake, not this measure's, but it
+// starts with this number being read wrong.
+// ----------------------------------------------------------
+Prior Year Revenue =
+CALCULATE (
+    [Total Revenue],
+    SAMEPERIODLASTYEAR ( 'Date'[Date] )
+)
+
+
+// ----------------------------------------------------------
+// M05 — YoY Revenue Growth %
+// WHAT IT DOES: this month vs the same month last year, as a
+// percent — like with like, so seasonality and the promo
+// calendar cancel out. June 2026 grew 73.87% on June 2025, but
+// May grew 84.67% — the biggest YoY month of the half — because
+// May 2025 was the second-weakest month of H1 2025
+// (PKR 828,900) while
+// May 2026 was a promo month. The percent alone hides the base;
+// read it with M04's prior-year number.
+// WHEN TO USE: the headline growth number in any review; the
+// first chart in a quarterly pack; the monthly YoY column in a
+// trend table. Never as a headline alone without the base
+// period — "+84.67%" is May 2026 vs May 2025, not "growth".
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m05):
+//   Jan +15.11% · Feb +21.92% · Mar +17.00% ·
+//   Apr +68.65% · May +84.67% · Jun +73.87%.
+//   Half: +48.09% (PKR 7,715,820 vs PKR 5,210,330).
+// COMMON MISTAKE: comparing H1 2026 with the WHOLE of 2025
+// (all 12 months, PKR 10,831,570) — that makes growth look
+// negative and is the most common YoY error in the wild. YoY
+// compares the SAME period, never a half with a full year.
+// The second classic mistake is DIVIDE by the current period
+// instead of the prior one — (Current − Prior) / Current
+// understates every growth number.
+// ----------------------------------------------------------
+YoY Revenue Growth % =
+VAR CurrentRevenue = [Total Revenue]
+VAR LastYearRevenue = [Prior Year Revenue]
+RETURN
+    DIVIDE ( CurrentRevenue - LastYearRevenue, LastYearRevenue )
+
+
+// ----------------------------------------------------------
+// M06 — Rolling 3-Month Average Revenue
+// WHAT IT DOES: the average monthly revenue over the current
+// month and the two before it — a short smoothing window that
+// takes the edge off single-month noise without hiding the
+// trend. June 2026's 3-month average is PKR 1,597,960 — the
+// three promo months averaged — against March's PKR 973,980,
+// the quiet quarter. The jump between them (+64.06%) is the
+// promo, smoothed just enough to read as a level, not a spike.
+// WHEN TO USE: the trend line on a monthly chart; any "what is
+// the run-rate now" question; beside the raw monthly bars, so
+// a reader can see the level under the noise.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m06):
+//   Jan 1,057,600.00 · Feb 959,473.33 · Mar 973,980.00 ·
+//   Apr 1,161,000.00 · May 1,348,103.33 · Jun 1,597,960.00.
+//   (Jan uses Nov–Dec 2025 + Jan 2026; the window crosses the
+//   year boundary, which is why 18 months of data matter.)
+// COMMON MISTAKE: AVERAGEX over DATESINPERIOD — that iterates
+// DAYS, so [Total Revenue] is evaluated per day and the result
+// is the average DAILY revenue (~PKR 53,000 for June), not the
+// average MONTHLY revenue. Sum the window with CALCULATE and
+// DIVIDE by the number of months (3) instead. The second classic
+// mistake is a window that stops at the year boundary —
+// DATESINPERIOD crosses it correctly, a hand-rolled filter on
+// "same year" does not.
+// ----------------------------------------------------------
+Rolling 3-Month Average Revenue =
+VAR LastDay = LASTDATE ( 'Date'[Date] )
+VAR Window3M =
+    DATESINPERIOD ( 'Date'[Date], LastDay, -3, MONTH )
+RETURN
+    DIVIDE (
+        CALCULATE ( [Total Revenue], Window3M ),
+        3
+    )
+
+
+// ----------------------------------------------------------
+// M07 — Rolling 12-Month Average Revenue
+// WHAT IT DOES: the average monthly revenue over the trailing
+// 12 months — the long smoothing window that turns a noisy
+// monthly series into a run-rate. June 2026's 12-month average
+// is PKR 1,111,421.67, up from December 2025's PKR 902,630.83:
+// the run-rate rose 23.13% in six months, and the rise is all
+// promo — the 12-month window still holds six quiet 2025
+// months, so the average understates the current level and
+// must be read with M06's 3-month average beside it.
+// WHEN TO USE: the run-rate line on a yearly trend chart; the
+// "what are we really making per month" card; any comparison
+// across years, because a 12-month window always compares
+// like with like.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m07):
+//   Jan 913,164.17 · Feb 927,687.50 · Mar 939,667.50 ·
+//   Apr 991,364.17 · May 1,049,846.67 · Jun 1,111,421.67.
+//   (Dec 2025: PKR 902,630.83 — the 2025 full-year average.)
+// COMMON MISTAKE: dividing by 12 when the window holds fewer
+// than 12 months — early in a series (or with a Date table
+// that starts too late) the window is short and the average is
+// overstated. This pack's 18 months give every 2026 month a
+// full 12-month window. The same AVERAGEX-over-days trap as
+// M06 applies: sum the window, divide by 12.
+// ----------------------------------------------------------
+Rolling 12-Month Average Revenue =
+VAR LastDay = LASTDATE ( 'Date'[Date] )
+VAR Window12M =
+    DATESINPERIOD ( 'Date'[Date], LastDay, -12, MONTH )
+RETURN
+    DIVIDE (
+        CALCULATE ( [Total Revenue], Window12M ),
+        12
+    )
+
+
+// ----------------------------------------------------------
+// M08 — YTD vs Prior YTD %
+// WHAT IT DOES: this year's revenue so far vs last year's
+// revenue so far (same month), as a percent — the fairest
+// year-on-year comparison, because both sides are
+// year-to-date at the same point in the year. At June 2026
+// the shop is +48.09% ahead of last year's half — but at
+// March it was only +17.94% ahead, so most of the year's
+// outperformance was bought in the promo quarter, not earned
+// steadily. The monthly path of this measure is the story.
+// WHEN TO USE: the headline comparison in a half-year or
+// year-end review; the "are we ahead of last year" card; the
+// gap line on a YTD chart (see chart_ytd_vs_prior_ytd.png).
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m08):
+//   Jan +15.11% · Feb +18.43% · Mar +17.94% ·
+//   Apr +31.49% · May +41.96% · Jun +48.09%.
+//   YTD at June: PKR 7,715,820 vs prior YTD PKR 5,210,330.
+// COMMON MISTAKE: comparing this year's YTD with last year's
+// FULL-year total (PKR 10,831,570) — that makes the shop look
+// 28.77% behind when it is actually 48.09% ahead. Both sides
+// must be year-to-date at the same month. The second classic
+// mistake is applying SAMEPERIODLASTYEAR to the raw revenue
+// and then accumulating — the shift must apply to the YTD
+// measure itself, as written here.
+// ----------------------------------------------------------
+YTD vs Prior YTD % =
+VAR CurrentYTD = [Total Revenue YTD]
+VAR PriorYTD =
+    CALCULATE (
+        [Total Revenue YTD],
+        SAMEPERIODLASTYEAR ( 'Date'[Date] )
+    )
+RETURN
+    DIVIDE ( CurrentYTD - PriorYTD, PriorYTD )
+
+
+// ----------------------------------------------------------
+// M09 — QTD vs Prior QTD %
+// WHAT IT DOES: this quarter so far vs the same quarter last
+// year, as a percent — the quarterly version of M08, and the
+// measure that isolates the promo. Q2 2026 is +75.42% on
+// Q2 2025 (PKR 4,793,880 vs PKR 2,732,830); Q1 2026 is only
+// +17.94% on Q1 2025. The gap between the two quarters (+75.42%
+// vs +17.94%) is the promo quarter, measured cleanly — no
+// single month, no full half, just the quarter against its own
+// prior-year quarter.
+// WHEN TO USE: the quarterly review's headline comparison; the
+// "which quarter drove the year" question; beside M08, so the
+// reader can see whether the year's outperformance came from
+// one quarter or all of them.
+// VERIFIED VALUES (2026; SQL cross-check sql/m09):
+//   Q1: +17.94% (PKR 2,921,940 vs PKR 2,477,500).
+//   Q2: +75.42% (PKR 4,793,880 vs PKR 2,732,830).
+// COMMON MISTAKE: comparing the quarter with the prior QUARTER
+// (Q2 2026 vs Q1 2026) — that is a quarter-on-quarter change,
+// not a year-on-year one, and it answers a different question
+// (seasonality, not growth). SAMEPERIODLASTYEAR shifts by a
+// year, never by a quarter. The second classic mistake is
+// comparing a part-quarter with a full prior quarter — both
+// sides must be quarter-to-date at the same point.
+// ----------------------------------------------------------
+QTD vs Prior QTD % =
+VAR CurrentQTD = [Total Revenue QTD]
+VAR PriorQTD =
+    CALCULATE (
+        [Total Revenue QTD],
+        SAMEPERIODLASTYEAR ( 'Date'[Date] )
+    )
+RETURN
+    DIVIDE ( CurrentQTD - PriorQTD, PriorQTD )
+
+
+// ----------------------------------------------------------
+// M10 — Trailing 12M Revenue
+// WHAT IT DOES: the total revenue of the last 12 months ending
+// in the current month — the "last twelve months" (LTM) number
+// every annual report quotes. At June 2026 it is
+// PKR 13,337,060 (Jul 2025 – Jun 2026): the first time the
+// shop's trailing year passes PKR 13 million, up from
+// PKR 10,831,570 for calendar 2025. Unlike YTD it never resets
+// in January, so it is the only measure in this pack that reads
+// the same way in every month of the year.
+// WHEN TO USE: the annual headline on any dashboard; the
+// "last twelve months" card in a review; the denominator of
+// any annualised ratio. Pair it with M07 (its monthly
+// average — PKR 1,111,421.67 at June 2026) so the total and
+// the run-rate sit together.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m10):
+//   Jan 10,957,970 · Feb 11,132,250 · Mar 11,276,010 ·
+//   Apr 11,896,370 · May 12,598,160 · Jun 13,337,060.
+//   (Dec 2025: PKR 10,831,570 — the calendar-2025 total.)
+// COMMON MISTAKE: building the trailing 12 months as "this
+// year + last year" — YTD plus the prior full year double-counts
+// the overlap and overstates the total. DATESINPERIOD with
+// -12 MONTH is exactly one 12-month window ending in the
+// current month. The second classic mistake is a window that
+// ends on the last day of the DATA instead of the current
+// filter context — LASTDATE keeps the window anchored to the
+// visual, so the measure moves when the visual moves.
+// ----------------------------------------------------------
+Trailing 12M Revenue =
+VAR LastDay = LASTDATE ( 'Date'[Date] )
+RETURN
+    CALCULATE (
+        [Total Revenue],
+        DATESINPERIOD ( 'Date'[Date], LastDay, -12, MONTH )
+    )
+
+
+// ----------------------------------------------------------
+// DATE TABLE (paste once, Modelling → New table)
+// Every measure in this pack needs this table — M01/M02/M03 use
+// TOTALYTD/TOTALQTD/TOTALMTD, M04/M05/M08/M09 use
+// SAMEPERIODLASTYEAR, M06/M07/M10 use DATESINPERIOD. Mark it as
+// a date table (Table tools → Mark as date table → Date) after
+// creating it. It must cover 2025 as well as 2026: a Date table
+// that starts in 2026 makes every prior-year and rolling measure
+// return blank.
+// ----------------------------------------------------------
+/*
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 6, 30 ) ),
+    "Year", YEAR ( [Date] ),
+    "MonthNo", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "mmm yyyy" ),
+    "Quarter", "Q" & FORMAT ( [Date], "q" )
+)
+*/

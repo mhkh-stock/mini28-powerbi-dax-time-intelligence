@@ -1,0 +1,11 @@
+measure_id,measure_name,dax,expected_value,sql_value,match,period,note
+M01,Total Revenue YTD,"TOTALYTD ( [Total Revenue], 'Date'[Date] )",7715820,7715820,TRUE,YTD at June 2026,"YTD at March 2026: PKR 2,921,940"
+M02,Total Revenue QTD,"TOTALQTD ( [Total Revenue], 'Date'[Date] )",4793880,4793880,TRUE,QTD at June 2026 (Q2),"Q1 2026: PKR 2,921,940; Q2 is 62.13% of the half"
+M03,Total Revenue MTD,"TOTALMTD ( [Total Revenue], 'Date'[Date] )",1739180,1739180,TRUE,MTD at June 2026,On monthly grain MTD is the month's own revenue
+M04,Prior Year Revenue,"CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )",1000280,1000280,TRUE,June 2026 vs June 2025,"Prior half total: PKR 5,210,330"
+M05,YoY Revenue Growth %,"DIVIDE ( [Total Revenue] - [Prior Year Revenue], [Prior Year Revenue] )",73.87,73.87,TRUE,June 2026 vs June 2025,May +84.67% is the biggest YoY month; half +48.09%
+M06,Rolling 3-Month Average Revenue,"DIVIDE ( CALCULATE ( [Total Revenue], DATESINPERIOD ( 'Date'[Date], LASTDATE ( 'Date'[Date] ), -3, MONTH ) ), 3 )",1597960.0,1597960.0,TRUE,3 months ending June 2026,"March 2026: PKR 973,980.00 (quiet quarter)"
+M07,Rolling 12-Month Average Revenue,"DIVIDE ( CALCULATE ( [Total Revenue], DATESINPERIOD ( 'Date'[Date], LASTDATE ( 'Date'[Date] ), -12, MONTH ) ), 12 )",1111421.67,1111421.67,TRUE,12 months ending June 2026,"Dec 2025: PKR 902,630.83 (2025 full-year average)"
+M08,YTD vs Prior YTD %,"DIVIDE ( [Total Revenue YTD] - CALCULATE ( [Total Revenue YTD], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ), CALCULATE ( [Total Revenue YTD], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ) )",48.09,48.09,TRUE,YTD at June 2026 vs prior YTD,March 2026: +17.94% — most of the lead came in Q2
+M09,QTD vs Prior QTD %,"DIVIDE ( [Total Revenue QTD] - CALCULATE ( [Total Revenue QTD], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ), CALCULATE ( [Total Revenue QTD], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ) )",75.42,75.42,TRUE,Q2 2026 vs Q2 2025,"Q1 2026: +17.94% (PKR 2,921,940 vs PKR 2,477,500)"
+M10,Trailing 12M Revenue,"CALCULATE ( [Total Revenue], DATESINPERIOD ( 'Date'[Date], LASTDATE ( 'Date'[Date] ), -12, MONTH ) )",13337060,13337060,TRUE,12 months ending June 2026,"Dec 2025: PKR 10,831,570 (calendar-2025 total)"
