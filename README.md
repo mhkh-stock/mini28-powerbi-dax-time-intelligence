@@ -102,7 +102,7 @@ actually return?"
 | Rolling 3-month average | Mar 2026 PKR 973,980.00 · Jun 2026 PKR 1,597,960.00 |
 | Rolling 12-month average | Dec 2025 PKR 902,630.83 · Jun 2026 PKR 1,111,421.67 (+23.13%) |
 | Trailing 12M revenue | Dec 2025 PKR 10,831,570 · Jun 2026 PKR 13,337,060 |
-| Checks | 350 checks, all passing — run `python3 src/checks.py` |
+| Checks | 351 checks, all passing — run `python3 src/checks.py` |
 
 ## The 10 measures
 
@@ -190,7 +190,7 @@ actually return?"
 | YTD vs prior YTD (June) | +48.09% |
 | QTD vs prior QTD (Q2) | +75.42% |
 | Trailing 12M revenue (June) | PKR 13,337,060 |
-| Checks | 350 checks, all passing — run `python3 src/checks.py` |
+| Checks | 351 checks, all passing — run `python3 src/checks.py` |
 
 Verification: `python3 src/checks.py` — every headline number is
 recomputed from the raw CSVs with the standard library only (no
