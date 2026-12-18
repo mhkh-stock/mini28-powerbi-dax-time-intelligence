@@ -319,13 +319,13 @@ def build_model_diagram():
     box(4.1, 5.3, 2.8, 1.2, "'Date'  (CALENDAR)",
         ["Date  PK", "Year · Month · Quarter"], "#aed6f1")
 
-    arrow(2.9, 5.3, 4.1, 3.9, "1–*")
-    arrow(2.9, 1.3, 4.1, 2.8, "1–*")
-    arrow(8.1, 5.3, 6.9, 3.9, "1–*")
-    arrow(8.1, 1.3, 6.9, 2.8, "1–*")
-    arrow(5.5, 5.3, 5.5, 4.8, "")
+    arrow(2.9, 5.3, 4.1, 3.9, "1–*")          # orders -> order_items
+    arrow(1.6, 2.0, 1.6, 4.3, "1–*")          # customers -> orders
+    arrow(8.1, 5.3, 6.9, 3.9, "1–*")          # products -> order_items
+    arrow(4.1, 5.9, 2.9, 5.9, "1–*")          # 'Date' -> orders[order_date]
+    arrow(6.9, 5.9, 9.4, 2.0, "1–1")          # 'Date' -> targets[month]
     ax.text(5.5, 0.25,
-            "Single direction, one-to-many.  'Date' is marked as a date table.",
+            "Single direction. 'Date' is marked as a date table; Date-to-targets is 1–1.",
             ha="center", fontsize=10, style="italic")
     ax.set_title("Star schema — Noor Electronics (SAMPLE data)",
                  fontsize=13, pad=10)
@@ -379,17 +379,18 @@ YoY, rolling averages, and the two "vs prior" comparisons.
 ## Step 2 — Build the model
 
 Model view → drag to create these relationships (all
-single-direction, one-to-many; see `outputs/model_diagram.png`):
+single-direction, one-to-many, filter flowing from the one side
+to the many side; see `outputs/model_diagram.png`):
 
-| From | To | Type |
+| From (one) | To (many) | Type |
 |---|---|---|
-| `orders[customer_code]` | `customers[customer_code]` | 1–* |
-| `order_items[order_id]` | `orders[order_id]` | 1–* |
-| `order_items[product_code]` | `products[product_code]` | 1–* |
-| `targets[month]` | `'Date'[Date]` | 1–* |
+| `customers[customer_code]` | `orders[customer_code]` | 1–* |
+| `orders[order_id]` | `order_items[order_id]` | 1–* |
+| `products[product_code]` | `order_items[product_code]` | 1–* |
 
-Do NOT relate `targets` to `orders` — targets relate to TIME,
-never to transactions.
+The two Date relationships are added in step 3, after the Date
+table exists. Do NOT relate `targets` to `orders` — targets
+relate to TIME, never to transactions.
 
 ## Step 3 — Create the Date table
 
@@ -412,6 +413,15 @@ TOTALYTD/TOTALQTD/TOTALMTD, M04/M05/M08/M09 use
 SAMEPERIODLASTYEAR, M06/M07/M10 use DATESINPERIOD. It must
 cover 2025 as well as 2026: a Date table that starts in 2026
 makes every prior-year and rolling measure return blank.
+
+Now add the two Date relationships in Model view — without the
+first one the Date table cannot filter orders and no
+time-intelligence measure can return its verified value:
+
+| From | To | Type |
+|---|---|---|
+| `'Date'[Date]` | `orders[order_date]` | 1–* |
+| `'Date'[Date]` | `targets[month]` | 1–1, filter Date → targets |
 
 ## Step 4 — Add the Net Revenue calculated column
 
@@ -765,19 +775,26 @@ def build_guide(measure_rows):
              "2,224 lines, 18 target rows.", "body"),
         para("Step 2 — Build the model", "h1"),
         para("Model view → create these relationships (all "
-             "single-direction, one-to-many; see "
-             "outputs/model_diagram.png): orders[customer_code] → "
-             "customers[customer_code]; order_items[order_id] → "
-             "orders[order_id]; order_items[product_code] → "
-             "products[product_code]; targets[month] → 'Date'[Date]. "
+             "single-direction, one-to-many, filter flowing from "
+             "the one side to the many side; see "
+             "outputs/model_diagram.png): customers[customer_code] "
+             "→ orders[customer_code]; orders[order_id] → "
+             "order_items[order_id]; products[product_code] → "
+             "order_items[product_code]. The two Date relationships "
+             "are added in step 3, after the Date table exists. "
              "Do NOT relate targets to orders — targets relate to "
              "TIME, never to transactions.", "body"),
         para("Step 3 — Create the Date table", "h1"),
         para("Modelling → New table, paste the DAX below, then Table "
              "tools → Mark as date table → Date. It must cover 2025 "
              "as well as 2026 — a Date table that starts in 2026 "
-             "makes every prior-year and rolling measure return blank.",
-             "body"),
+             "makes every prior-year and rolling measure return blank. "
+             "Then add the two Date relationships in Model view: "
+             "'Date'[Date] → orders[order_date] (1–*; without "
+             "it the Date table cannot filter orders and no "
+             "time-intelligence measure can return its verified "
+             "value) and 'Date'[Date] → targets[month] (1–1, "
+             "filter Date → targets).", "body"),
         XPreformatted(
             'Date =\nADDCOLUMNS (\n    CALENDAR ( DATE ( 2025, 1, 1 ),'
             ' DATE ( 2026, 6, 30 ) ),\n    "Year", YEAR ( [Date] ),\n'

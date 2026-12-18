@@ -127,8 +127,8 @@ The pack also delivers the supporting files. There are ten SQL cross-check
 files. There are ten measure output CSV files. There is one measure results file
 with all ten rows. There is a summary JSON file with every headline number.
 There are four preview charts. There is one star-schema model diagram. There is
-the build guide in Markdown and PDF. There is a check suite with 351 checks. All
-351 checks pass.
+the build guide in Markdown and PDF. There is a check suite with 355 checks. All
+355 checks pass.
 
 The reader gets a working method, not just formulas. The guide builds the model
 step by step. The check table at the end proves each measure landed. That is the
@@ -296,13 +296,11 @@ reads it. DATESINPERIOD reads it. None of them read the order dates directly.
 That is why the Date table must cover 2025. A Date table starting in 2026 breaks
 prior-year measures. They return blank with no error and no warning.
 
-One gap in my guide needs stating here. Step 2 of the guide lists four
-relationships. It does not list the Date-to-orders relationship. The reader must
-also relate 'Date'[Date] to orders[order_date]. Without that relationship the
-Date table cannot filter the orders. The time measures then cannot work as
-intended. The model diagram draws an arrow from Date to the fact table, but the
-fact table has no date column. The date lives on orders. I am recording this as
-a known gap, not hiding it. Section 12 returns to it.
+The guide states the full model. Step 2 creates customers to orders, orders to order_items, and products to
+order_items, each one-to-many. Step 3 creates the Date table, then adds 'Date'[Date] to orders[order_date]
+(one-to-many; without it the Date table cannot filter orders) and 'Date'[Date] to targets[month] (one-to-one,
+filter flowing from Date into targets). The model diagram draws the same arrows. Guard checks pin these
+relationship rows in the guide and the PDF source.
 
 ## 7. Transformation & analysis logic
 
@@ -428,7 +426,7 @@ holds YTD against prior YTD per month. It holds QTD against prior QTD per
 quarter. It holds trailing twelve months per month. It holds the row count of
 each measure output.
 
-outputs/test_results.json holds the check result. It records 351 passed and 0
+outputs/test_results.json holds the check result. It records 355 passed and 0
 failed.
 
 There are five PNG images. chart_ytd_vs_prior_ytd.png shows grouped YTD bars. It
@@ -443,7 +441,7 @@ what the reader's visuals must match.
 
 ## 9. Data-quality checks
 
-The check suite is src/checks.py. It runs 351 checks. All 351 pass and 0 fail.
+The check suite is src/checks.py. It runs 355 checks. All 355 pass and 0 fail.
 src/run_tests.py runs the same suite. It prints a one-line PASS verdict. The
 checks use only the Python standard library. No pandas is needed to verify this
 pack.
@@ -523,7 +521,7 @@ The last group checks repo furniture. requirements.txt must name and pin
 matplotlib, numpy, and reportlab. .gitignore must exclude .db files and
 __pycache__. The licence must carry the proprietary notice. All ten SQL files
 must exist. All eleven measure CSV files must exist. That is ten measures plus
-measure_results.csv. The suite also pins its own size. The README states 351
+measure_results.csv. The suite also pins its own size. The README states 355
 checks. A check verifies that statement stays true. Adding this DOCUMENTATION.md
 breaks no check. No check counts files in the repo root.
 
@@ -547,12 +545,11 @@ Five steps reproduce the whole pack from a fresh clone.
    runs all ten SQL queries. It writes the measure CSV files and summary.json.
    It draws the charts and the model diagram. It renders the guide as Markdown
    and PDF.
-4. Verify the pack. Run python3 src/checks.py. It should print 351 checks
+4. Verify the pack. Run python3 src/checks.py. It should print 355 checks
    passed, 0 failed. Or run python3 src/run_tests.py for the PASS line.
 5. Read the deliverable. Open dax/time_intelligence.dax for the measures. Open
    outputs/powerbi_build_guide.md to build the dashboard in Power BI Desktop.
-   Compare each card with the step 7 check table. Add the 'Date'[Date] to
-   orders[order_date] relationship noted in section 6.
+   Compare each card with the step 7 check table.
 
 To run one measure by hand, use SQLite directly. For example, sqlite3
 data/demo.db with sql/m05_yoy_revenue_growth.sql as input. Build the database
@@ -612,7 +609,7 @@ month.
 
 The evidence behind these results is threefold. Python recomputes them from the
 raw CSV files. SQL computes them again in SQLite. The shipped CSV and JSON files
-match both. 351 checks pass over the whole pack. The one thing not in the
+match both. 355 checks pass over the whole pack. The one thing not in the
 evidence is Power BI itself. No DAX was executed to produce these numbers. They
 are the values the DAX must return. The guide check table lets the reader
 confirm that.
@@ -632,14 +629,6 @@ Desktop is Windows-only. Every expected value comes from SQL and Python. A
 reader must paste the measures and compare cards with the guide check table.
 That last proof happens on the reader's machine.
 
-My build guide has a real gap. Step 2 lists four relationships. It omits the
-relationship from 'Date'[Date] to orders[order_date]. Without it, the Date table
-cannot filter orders. The time measures cannot return the check values. The
-reader must add that relationship. The model diagram is also loose here. It
-draws arrows into the fact table from customers and targets. In the real model
-customers reach the fact table through orders. Targets relate to time, not to
-order lines. Treat the diagram as a layout sketch. Treat the relationship list
-plus the Date-to-orders link as the model to build.
 
 The guide check step needs care with filters. It says to filter every visual to
 Jan to Jun 2026. Some expected values are June values. YoY +73.87% is the June
@@ -746,7 +735,7 @@ Source files:
 
 - `src/generate_data.py` — regenerates the SAMPLE CSV files.
 - `src/build.py` — builds DB, runs SQL, writes all outputs.
-- `src/checks.py` — 351 independent checks, standard library.
+- `src/checks.py` — 355 independent checks, standard library.
 - `src/run_tests.py` — test runner printing PASS or FAIL.
 
 Output files:
@@ -763,7 +752,7 @@ Output files:
 - `outputs/measure_10_trailing_12m_revenue.csv` — M10 monthly output.
 - `outputs/measure_results.csv` — all ten measures in one file.
 - `outputs/summary.json` — every headline number, machine-readable.
-- `outputs/test_results.json` — check run result, 351 passed.
+- `outputs/test_results.json` — check run result, 355 passed.
 - `outputs/powerbi_build_guide.md` — step-by-step build guide.
 - `outputs/powerbi_build_guide.pdf` — the same guide as PDF.
 - `outputs/chart_ytd_vs_prior_ytd.png` — YTD against prior YTD chart.

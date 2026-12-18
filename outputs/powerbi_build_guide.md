@@ -42,17 +42,18 @@ YoY, rolling averages, and the two "vs prior" comparisons.
 ## Step 2 — Build the model
 
 Model view → drag to create these relationships (all
-single-direction, one-to-many; see `outputs/model_diagram.png`):
+single-direction, one-to-many, filter flowing from the one side
+to the many side; see `outputs/model_diagram.png`):
 
-| From | To | Type |
+| From (one) | To (many) | Type |
 |---|---|---|
-| `orders[customer_code]` | `customers[customer_code]` | 1–* |
-| `order_items[order_id]` | `orders[order_id]` | 1–* |
-| `order_items[product_code]` | `products[product_code]` | 1–* |
-| `targets[month]` | `'Date'[Date]` | 1–* |
+| `customers[customer_code]` | `orders[customer_code]` | 1–* |
+| `orders[order_id]` | `order_items[order_id]` | 1–* |
+| `products[product_code]` | `order_items[product_code]` | 1–* |
 
-Do NOT relate `targets` to `orders` — targets relate to TIME,
-never to transactions.
+The two Date relationships are added in step 3, after the Date
+table exists. Do NOT relate `targets` to `orders` — targets
+relate to TIME, never to transactions.
 
 ## Step 3 — Create the Date table
 
@@ -75,6 +76,15 @@ TOTALYTD/TOTALQTD/TOTALMTD, M04/M05/M08/M09 use
 SAMEPERIODLASTYEAR, M06/M07/M10 use DATESINPERIOD. It must
 cover 2025 as well as 2026: a Date table that starts in 2026
 makes every prior-year and rolling measure return blank.
+
+Now add the two Date relationships in Model view — without the
+first one the Date table cannot filter orders and no
+time-intelligence measure can return its verified value:
+
+| From | To | Type |
+|---|---|---|
+| `'Date'[Date]` | `orders[order_date]` | 1–* |
+| `'Date'[Date]` | `targets[month]` | 1–1, filter Date → targets |
 
 ## Step 4 — Add the Net Revenue calculated column
 
