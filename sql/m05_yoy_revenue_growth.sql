@@ -23,7 +23,8 @@
 -- EXPECTED: Jan +15.11% · Feb +21.92% · Mar +17.00% ·
 -- Apr +68.65% · May +84.67% · Jun +73.87%.
 -- May is the biggest YoY month of the half — because May 2025
--- was the weakest month of 2025 (PKR 828,900) while May 2026
+-- was the second-weakest month of H1 2025 (PKR 828,900; August
+-- 2025 was weaker at PKR 773,570) while May 2026
 -- was a promo month. The percent alone hides the base; read it
 -- with M04's prior-year number.
 -- COMMON MISTAKE: comparing H1 2026 with the WHOLE of 2025

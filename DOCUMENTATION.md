@@ -678,7 +678,7 @@ weaker at PKR 773,570. May 2025 was second-weakest in H1 2025 only. The
 generator docstring still mentions Mini #26 measure names like repeat-customer
 rate. Those belong to the companion pack. None of these change any number. I
 record them here for a later cleanup. I do not fix them in this documentation
-pass.
+pass. (Resolved 26 Dec 2026 testing cycle: README Published line, SQL weakest-month comment and generator docstring all corrected.)
 
 The check suite pins the SAMPLE series. It will fail on real client data by
 design. It also rewrites outputs when it runs. It rebuilds the database and re-

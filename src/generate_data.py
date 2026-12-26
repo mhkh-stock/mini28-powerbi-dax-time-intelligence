@@ -28,14 +28,15 @@ never asserted without one):
   Set, PKR 1,200), so its revenue share is a small single digit.
 - One strong channel: Online is the largest channel by net
   revenue and by orders.
-- A bigger customer base than Mini #25's 60: 300 customers, so the
-  repeat-customer rate (M09) is a real number (about half the
-  customers who ordered in the half ordered more than once),
-  instead of 100% by construction.
+- A bigger customer base than Mini #25's 60: 300 customers, so
+  customer-level rates are real numbers (about half the customers
+  who ordered in the half ordered more than once), instead of
+  100% by construction. (Repeat-customer rate itself is Mini
+  #26's M09, not a measure in this pack.)
 - Monthly revenue targets (targets table): set from a planned
   growth path BEFORE the orders were generated — the way a real
   shop sets a budget. Actuals land near them, sometimes above,
-  sometimes below, so the target-variance measure (M10) has
+  sometimes below, so the target-variance measure (Mini #26 M10) has
   something honest to say.
 
 Everything is deterministic: random.Random(20261126). Re-running

@@ -270,4 +270,4 @@ is byte-compared for determinism (see `src/checks.py`).
 
 ## Published
 
-Not published yet — built and verified locally 8 Dec 2026.
+Published on GitHub: https://github.com/mhkh-stock/mini28-powerbi-dax-time-intelligence (built and verified locally 8 Dec 2026).
